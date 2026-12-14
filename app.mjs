@@ -270,6 +270,7 @@ function settings(){
  <label>词汇范围 ${sel('kind',[['all','核心与补充'],...tags.slice(0,2)],p.kind,'词汇范围')}</label>
  ${toggle('optional','包括章末附项')}<small>复习覆盖全库已学到期组。手动选择词汇可独立于每日计划练习。</small></section>
  <section class="panel stack"><h2>学习偏好</h2>${options()}
+ ${b('diagnose','查看布局诊断','paper')}
  <label>界面大小 ${sel('uiSize',sizesUI,root.dataset.size,'界面大小')}</label>
  <label>主题 ${sel('theme',[['system','跟随系统'],['light','浅色'],['dark','深色']],p.theme,'主题')}</label>
  <small>发音使用设备韩语语音，部分设备需联网。缺少时请安装系统韩语语音。</small>
@@ -308,8 +309,50 @@ function range(key){
  render()
  if(matchMedia('(max-width:800px)').matches) $('.library section').scrollIntoView()
 }
+function diagnose(){
+ go('home')
+ modal('首页布局诊断','<pre id="layoutInfo"></pre>')
+ const info=$('#layoutInfo'), vv=window.visualViewport
+ let worker='等待响应'
+ const fmt=n=>n==null?'—':Math.round(n*100)/100
+ function measure(){
+  const css=getComputedStyle(root)
+  const mode=navigator.standalone?'iOS standalone':['standalone','fullscreen','minimal-ui','browser'].find(m=>matchMedia('(display-mode:'+m+')').matches)
+  const lines=[
+   '应用 5.2 · CSS '+(css.getPropertyValue('--css-version')||'旧版或未加载')+' · SW '+worker,
+   '模式 '+(mode||'未知')+' · '+root.dataset.size+' · '+css.fontSize,
+   'inner '+innerWidth+' × '+innerHeight+' · DPR '+devicePixelRatio,
+   'screen '+screen.width+' × '+screen.height,
+   'visualViewport '+fmt(vv?.width)+' × '+fmt(vv?.height)+' · scale '+fmt(vv?.scale),
+   'CSS '+css.getPropertyValue('--layout')+' · '+(matchMedia('(orientation:portrait)').matches?'竖屏':'横屏'),
+   '匹配 ≥ '+[0,700,940,1400].filter(n=>matchMedia('(min-width:'+n+'px)').matches).join(' / '),
+   '元素  宽度 (占视口) · max-width'
+  ]
+  for(const s of ['html','body','header','.wrap','main','main .grid','.hero','.welcome','nav','nav>div']){
+   const el=$(s)
+   if(!el)continue
+   const width=el.getBoundingClientRect().width
+   lines.push(s+' '+fmt(width)+' ('+fmt(width*100/innerWidth)+'%) · '+getComputedStyle(el).maxWidth)
+  }
+  info.textContent=lines.join('\n')
+ }
+ const change=()=>requestAnimationFrame(measure)
+ const reply=e=>{if(e.data?.shellVersion){worker=e.data.shellVersion;measure()}}
+ window.addEventListener('resize',change)
+ vv?.addEventListener('resize',change)
+ navigator.serviceWorker?.addEventListener('message',reply)
+ navigator.serviceWorker?.controller?.postMessage('layout-version')
+ dialog.addEventListener('close',()=>{
+  window.removeEventListener('resize',change)
+  vv?.removeEventListener('resize',change)
+  navigator.serviceWorker?.removeEventListener('message',reply)
+ },{once:true})
+ measure()
+}
+
 async function action(a,k,target){
  switch(a){
+ case 'diagnose':return diagnose()
  case 'go':return go(k)
  case 'theme':return preference('theme',target.title.includes('深')?'dark':'light')
  case 'update':waiting?.postMessage('activate');return

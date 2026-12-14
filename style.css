@@ -29,7 +29,7 @@ h2{font-size:1.25rem;letter-spacing:-.025em}
 small,.muted,p{color:var(--sub)}
 small{display:block;font-size:0.8125rem;font-weight:400}
 p{margin:12px 0;font-size:0.9375rem;line-height:1.8}
-.wrap,main{width:min(1060px,92%);margin:auto}
+.wrap,main{width:92%;margin:auto}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 header{padding-top:env(safe-area-inset-top);background:var(--card);border-bottom:1px solid var(--line)}
 header .wrap{height:78px}
@@ -43,7 +43,7 @@ header .wrap{height:78px}
 header .round,.paper{background:var(--bg);border:1px solid var(--line)}
 main{padding:32px 0 calc(var(--nav) + 36px)}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);height:var(--nav);z-index:3}
-nav>div{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);display:flex;align-items:center;justify-content:space-around;max-width:850px;height:74px;margin:auto}
+nav>div{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);display:flex;align-items:center;justify-content:space-around;height:74px;margin:auto}
 nav button{font-size:0.875rem;color:var(--sub);padding:7px 28px;border-radius:28px;gap:9px}
 nav .active,.accent,.soft,.badge{color:var(--hot);background:var(--tint)}
 nav .active .ico{stroke-width:2.3}
@@ -247,13 +247,17 @@ dialog{width:min(94%,34rem)}
 .study .panel{gap:1.1rem}
 .study .face h1{font-size:clamp(1.9rem,5vw,3rem)}
 .study .meaning h2{font-size:1.65rem}
-@media(min-width:700px) and (max-width:1399px){
+:root{--css-version:5.2;--layout:mobile}
+#layoutInfo{white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(14px,1rem,20px)/1.55 monospace}
+@media(min-width:700px){
  :root{--auto:112.5%;--gap:1.15rem;--dock:4.8rem;--tap:max(48px,2.8rem)}
- main,.wrap{width:92%;max-width:none}
+ main,.wrap,nav>div{width:90%;max-width:none}
+ nav{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ nav>div{padding-inline:0}
  .study,.roundEnd,.welcome,.faq{max-width:none}
  header .wrap{min-height:4.8rem}
  .brand{font-size:1.4rem}
- nav>div{max-width:94%}
+ :root{--layout:wide}
  nav button{font-size:1rem;gap:.55rem;min-height:3.1rem;padding-inline:2.3vw}
  nav .ico{width:1.55rem;height:1.55rem}
  .panel:not(.welcome),dialog{padding:clamp(24px,1.65rem,3.6vw)}
@@ -272,8 +276,11 @@ dialog{width:min(94%,34rem)}
  .library aside .row select{max-width:100%}
  .welcome .art img{height:auto;max-width:20rem}
 }
-@media(min-width:700px) and (max-width:1100px) and (orientation:portrait){
- :root{--auto:118.75%}
+@media(min-width:1400px) and (any-pointer:coarse), (min-width:1400px) and (display-mode:standalone){
+ :root{--auto:clamp(112.5%,1.25vw,150%)}
+}
+@media(min-width:700px) and (orientation:portrait){
+ :root{--layout:portrait;--auto:clamp(118.75%,1.25vw,150%)}
  .grid{grid-template-columns:minmax(0,1fr)}
  .hero img{height:82%;right:6%}
  .hero h2{font-size:1.65rem}
@@ -289,6 +296,7 @@ dialog{width:min(94%,34rem)}
  .intro{text-align:center}
 }
 @media(min-width:700px) and (max-width:939px) and (orientation:landscape){
+ :root{--layout:compact-landscape}
  .grid,.library{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:699px){
