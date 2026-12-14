@@ -1,5 +1,5 @@
 const prefix='vitamin:'+self.registration.scope+':'
-const version=prefix+'4.2'
+const version=prefix+'5.1'
 const files=['./','index.html','style.css','app.mjs','db.mjs','ui.mjs','study.mjs','media.mjs',
   'manifest.webmanifest','icon-192.png','icon-512.png','orange.svg'].map(f=>new URL(f,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'}))))))

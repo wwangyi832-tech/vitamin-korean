@@ -8,6 +8,11 @@ const main=$('main')
 const logKey='vitamin-prefs:'+new URL('.',location.href).pathname
 let pack,u,p,st,words,byId,due,fresh,review,streak,mastered,tab='home',busy=false,span=7
 let f={}, revealed=false, answers=[], result='',storage='',offline=false,waiting
+// Device preference stays outside user backups and the study database.
+const sizeKey=logKey+'-size'
+const sizesUI=[['auto','跟随设备自动适配'],['standard','标准'],['comfort','舒适 · 115%'],['large','大号 · 125%'],['xl','超大 · 150%']]
+const root=document.documentElement
+try{root.dataset.size=localStorage.getItem(sizeKey)||'auto'}catch{root.dataset.size='auto'}
 const blankFilters=()=>({book:p.book,chapter:'',lesson:'',type:'',pos:'',state:'',q:'',limit:50})
 const title=(w)=>`第 ${w.book_id} 册 · 第 ${w.chapter} 章 · ${w.lesson?'第 '+w.lesson+' 课':'章末选学'}`
 const eligible=w=>(p.optional||!w.optional)&&(p.kind==='all'||p.kind===w.word_type)
@@ -265,6 +270,7 @@ function settings(){
  <label>词汇范围 ${sel('kind',[['all','核心与补充'],...tags.slice(0,2)],p.kind,'词汇范围')}</label>
  ${toggle('optional','包括章末附项')}<small>复习覆盖全库已学到期组。手动选择词汇可独立于每日计划练习。</small></section>
  <section class="panel stack"><h2>学习偏好</h2>${options()}
+ <label>界面大小 ${sel('uiSize',sizesUI,root.dataset.size,'界面大小')}</label>
  <label>主题 ${sel('theme',[['system','跟随系统'],['light','浅色'],['dark','深色']],p.theme,'主题')}</label>
  <small>发音使用设备韩语语音，部分设备需联网。缺少时请安装系统韩语语音。</small>
  <details><summary>如何复习和计算进度？</summary><p>不认识会在本轮再练一次，10 分钟后到期。模糊隔天再练。初次认识或熟练分别在 1 天或 4 天后复习，之后按表现延长，间隔达到 21 天计为已掌握。</p><p>同义词共享记忆。每课进度只计算本课实际答过的词格。今日新学和到期复习按学习组分别去重。错词本保留所有答错过的位置。</p></details></section></div>
@@ -411,6 +417,11 @@ document.addEventListener('change',e=>guard(async()=>{
    return loadFile(o.id,files)
  }
  if(!k||changeMedia(k,o.value,render))return
+ if(k==='uiSize'){
+   root.dataset.size=o.value
+   try{localStorage.setItem(sizeKey,o.value)}catch{notify('当前浏览器无法保存界面大小')}
+   return
+ }
  if(k.startsWith('f.')){
    f[k.slice(2)]=o.value;f.limit=50
    if(k==='f.book')f.chapter=f.lesson=''
